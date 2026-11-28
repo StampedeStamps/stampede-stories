@@ -137,8 +137,10 @@ class LiveSiteTest(unittest.TestCase):
         for p in self.pages:
             txt = p.read_text(encoding="utf-8")
             # Self-hosted, with ONE exception: Cloudflare Web Analytics' beacon, the site's visitor counter (Douglas,
-            # Fri 2026-11-06 "Yes, add Cloudflare"). Any other outside script still fails here.
-            txt = re.sub(r"<script type='module' src='https://static\.cloudflareinsights\.com/beacon\.min\.js' "
+            # Fri 2026-11-06 "Yes, add Cloudflare"). Any other outside script still fails here. Since the "don't count me"
+            # switch (2026-11-22) the page carries that one tag INERT (type='text/plain', which no browser loads); the
+            # switch script after it adds the real beacon, so a LIVE tag (type='module') written into a page fails here too.
+            txt = re.sub(r"<script type='text/plain' src='https://static\.cloudflareinsights\.com/beacon\.min\.js' "
                          r"data-cf-beacon='\{\"token\": \"[0-9a-f]{32}\"\}'></script>", "", txt)
             self.assertNotRegex(txt, r"<script[^>]+src=", p.name)
             self.assertNotRegex(txt, r'<link[^>]+href="https?://(?!stampedestamps)[^"]+"[^>]*stylesheet', p.name)
